@@ -115,7 +115,7 @@ Static indicators require source-level or controlled runtime confirmation before
 ## Quick start
 
 ```powershell
-git clone <your-repository-url>
+git clone https://github.com/Imran5693/intelligent-android-bug-hunting-platform.git
 cd intelligent-android-bug-hunting-platform
 
 python -m venv .venv
