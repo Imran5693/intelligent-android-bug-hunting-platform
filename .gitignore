@@ -1,0 +1,36 @@
+__pycache__/
+*.py[cod]
+.venv/
+instance/
+.env
+.pytest_cache/
+
+# Local Android training applications and build trees
+test_apk/
+*.apk
+*.aab
+*.idsig
+
+# Local IDE and OS files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Generated presentation/video source utilities and temporary media
+presentation/generate_slides.py
+presentation/generate_promo_video.py
+presentation/promo-*.wav
+presentation/promo-contact-sheet.jpg
+presentation/saif-way-android-security-short.mp4
+presentation/sceen shot/
+presentation/~$*
+
+# Superseded or unreferenced visual sources
+assets/ai-analysis-result.png
+assets/apk-scan-result.png
+static/images/saif_way_tech.png
+
+# Local generated files
+*.log
+*.tmp

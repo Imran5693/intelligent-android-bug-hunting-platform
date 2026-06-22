@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Dashboard · BugHunter{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div><p class="eyebrow">LOCAL SECURITY LAB</p><h1>Android Security Dashboard</h1><p class="muted">Scan only devices and applications you are authorized to test.</p></div>
+  <a class="button" href="{{ url_for('upload_apk') }}">Upload APK</a>
+</div>
+
+<section class="stats-grid">
+  <article><span>Total scans</span><strong>{{ stats.scans }}</strong></article>
+  <article><span>Total findings</span><strong>{{ stats.findings }}</strong></article>
+  <article><span>High-risk findings</span><strong class="danger-text">{{ stats.high }}</strong></article>
+</section>
+
+<section class="panel">
+  <div class="panel-title"><div><h2>Connected Android device</h2><p class="muted">USB debugging and device authorization are required.</p></div></div>
+  {% if devices and devices[0].serial %}
+    <form method="post" action="{{ url_for('start_device_scan') }}" class="device-row">
+      <select name="serial" required>
+        {% for device in devices %}
+          <option value="{{ device.serial }}" {% if device.status != 'device' %}disabled{% endif %}>{{ device.model or device.serial }} — {{ device.status }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit">Scan device</button>
+    </form>
+  {% else %}
+    <div class="empty-state"><strong>No ready device detected</strong><p>{{ devices[0].status if devices else 'Connect a phone using a USB data cable.' }}</p></div>
+  {% endif %}
+</section>
+
+<section class="panel">
+  <h2>Recent scans</h2>
+  {% if scans %}
+  <div class="table-wrap"><table><thead><tr><th>ID</th><th>Type</th><th>Target</th><th>Status</th><th>Findings</th><th>Date</th></tr></thead>
+    <tbody>{% for scan in scans %}<tr><td><a href="{{ url_for('scan_result', scan_id=scan.id) }}">#{{ scan.id }}</a></td><td>{{ scan.scan_type|upper }}</td><td>{{ scan.target }}</td><td><span class="status status-{{ scan.status }}">{{ scan.status }}</span></td><td>{{ scan.finding_count }}</td><td>{{ scan.created_at[:19]|replace('T', ' ') }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% else %}<div class="empty-state">No scans yet. Connect a device or upload an APK to begin.</div>{% endif %}
+</section>
+{% endblock %}

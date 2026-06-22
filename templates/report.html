@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Security Report #{{ scan.id }}{% endblock %}
+{% block content %}
+<div class="report-actions"><a class="button secondary" href="{{ url_for('scan_result', scan_id=scan.id) }}">Back</a><button onclick="window.print()">Print / Save PDF</button></div>
+<article class="report">
+  <header><p class="eyebrow">INTELLIGENT BUG HUNTING PLATFORM</p><h1>Android Security Assessment Report</h1><p>Scan #{{ scan.id }} · {{ scan.scan_type|upper }} · {{ scan.created_at[:10] }}</p></header>
+  <h2>Target</h2><p>{{ scan.target }}</p>
+  <h2>Executive summary</h2><p>{% if scan.ai_analysis %}{{ scan.ai_analysis.summary }}{% elif scan.ai_summary %}{{ scan.ai_summary }}{% else %}The scan produced {{ scan.findings|length }} rule-based finding(s). Run local AI analysis for an expanded summary.{% endif %}</p>
+  {% if scan.ai_analysis %}<h2>Risk overview</h2><p>{{ scan.ai_analysis.risk_overview }}</p>{% endif %}
+  <h2>Technical findings</h2>
+  {% for finding in scan.findings %}<section class="report-finding"><h3>{{ loop.index }}. {{ finding.title }} <span class="badge severity-{{ finding.severity|lower }}">{{ finding.severity }}</span></h3><p><strong>Project category:</strong> {{ finding.category }}</p><p>{{ finding.description }}</p><p><strong>Evidence:</strong> {{ finding.evidence }}</p><p><strong>Recommendation:</strong> {{ finding.remediation }}</p></section>{% else %}<p>No findings were produced by the configured prototype rules.</p>{% endfor %}
+  <footer>Generated locally. Results require human review and apply only to the tested target and time.</footer>
+</article>
+{% endblock %}

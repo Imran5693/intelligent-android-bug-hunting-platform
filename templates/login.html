@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Login · BugHunter{% endblock %}
+{% block body_class %}login-page{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{{ url_for('static', filename='css/login.css') }}">{% endblock %}
+{% block main_class %}login-wrap{% endblock %}
+{% block content %}
+<section class="login-card">
+  <div class="login-brand">
+    <img src="{{ url_for('static', filename='images/saif-way-technology-logo.png') }}" alt="Saif Way Technology logo">
+    <span>SAIF WAY TECHNOLOGY</span>
+  </div>
+  <p class="login-eyebrow">ANDROID SECURITY LAB</p>
+  <h1>Intelligent Bug<br>Hunting Platform</h1>
+  <p class="login-intro">Authorized Android device and APK security scanning with local AI assistance.</p>
+  <form method="post" class="stack-form">
+    <label>Username<input name="username" required autofocus></label>
+    <label>Password<input type="password" name="password" required></label>
+    <button type="submit">Sign in securely</button>
+  </form>
+  <div class="local-security"><span></span> Local Flask • ADB • Ollama</div>
+  <p class="hint">Prototype login: admin / admin123</p>
+</section>
+{% endblock %}

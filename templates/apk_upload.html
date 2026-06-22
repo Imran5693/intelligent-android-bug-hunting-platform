@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Scan APK · BugHunter{% endblock %}
+{% block content %}
+<div class="page-heading"><div><p class="eyebrow">STATIC ANALYSIS</p><h1>Upload an Android APK</h1><p class="muted">Use an application you own or have explicit permission to test.</p></div></div>
+<section class="panel upload-panel">
+  <form method="post" enctype="multipart/form-data" class="stack-form">
+    <label class="drop-zone">Choose APK file<input type="file" name="apk" accept=".apk,application/vnd.android.package-archive" required><span>Maximum size: 200 MB</span></label>
+    <button type="submit">Upload and scan</button>
+  </form>
+  <div class="info-box"><strong>Prototype checks</strong><p>Package validity, SHA-256, signature indicators, cleartext URLs, possible embedded secrets and native libraries.</p></div>
+</section>
+{% endblock %}

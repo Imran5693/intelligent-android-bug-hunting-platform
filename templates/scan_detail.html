@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Scan #{{ scan.id }} · BugHunter{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div><p class="eyebrow">{{ scan.scan_type|upper }} SCAN #{{ scan.id }}</p><h1>{{ scan.target }}</h1><p class="muted">Completed {{ scan.created_at[:19]|replace('T', ' ') }}</p></div>
+  <a class="button secondary" href="{{ url_for('report', scan_id=scan.id) }}">Open report</a>
+</div>
+
+<section class="panel"><h2>Scan metadata</h2><div class="metadata-grid">{% for key, value in scan.metadata.items() %}<div><span>{{ key|replace('_', ' ')|title }}</span><strong>{{ value }}</strong></div>{% endfor %}</div></section>
+
+<section class="panel">
+  <div class="panel-title"><div><h2>Security findings</h2><p class="muted">{{ scan.findings|length }} result(s) from deterministic checks</p></div></div>
+  {% for finding in scan.findings %}
+  <article class="finding">
+    <div class="finding-head"><span class="badge severity-{{ finding.severity|lower }}">{{ finding.severity }}</span><div><h3>{{ finding.title }}</h3><div class="finding-meta"><code>{{ finding.rule_id }}</code><span class="category-pill">{{ finding.category }}</span></div></div></div>
+    <p>{{ finding.description }}</p><details><summary>Evidence</summary><pre>{{ finding.evidence|tojson(indent=2) }}</pre></details>
+    <div class="remediation"><strong>Recommendation</strong><p>{{ finding.remediation }}</p></div>
+  </article>
+  {% else %}<div class="empty-state"><strong>No rule-based findings detected.</strong><p>This does not prove the target is free from vulnerabilities.</p></div>{% endfor %}
+</section>
+
+<section class="panel ai-panel">
+  <div class="panel-title"><div><p class="eyebrow">LOCAL OLLAMA</p><h2>AI analysis assistant</h2></div>
+  <form id="ai-analysis-form" method="post" action="{{ url_for('run_ai_analysis', scan_id=scan.id) }}"><button id="ai-analysis-button" type="submit">Analyze findings</button></form></div>
+  <div id="ai-progress" class="ai-progress" hidden aria-live="polite">
+    <div class="ai-progress-head"><span class="spinner"></span><strong id="ai-progress-message">Gathering current scan evidence…</strong></div>
+    <div class="progress-track"><span id="ai-progress-bar"></span></div>
+    <ol class="ai-steps">
+      <li data-step="gather">Gathering information</li>
+      <li data-step="prepare">Preparing categorized evidence</li>
+      <li data-step="analyze">Analyzing with local Ollama</li>
+      <li data-step="format">Formatting the result</li>
+    </ol>
+  </div>
+  <div id="ai-result" class="ai-result" aria-live="polite">
+    {% if scan.ai_analysis %}
+      <div class="ai-result-header"><span class="ai-ready">Analysis complete</span><span>{{ scan.ai_analysis.model }}</span></div>
+      <section class="ai-summary-card"><h3>Executive summary</h3><p>{{ scan.ai_analysis.summary }}</p></section>
+      <section><h3>Risk overview</h3><p>{{ scan.ai_analysis.risk_overview }}</p></section>
+      <div class="ai-observations">
+      {% for observation in scan.ai_analysis.observations %}<article><div><span class="badge severity-{{ observation.severity|lower }}">{{ observation.severity }}</span><span class="category-pill">{{ observation.category }}</span></div><h4>{{ observation.title }}</h4><p><strong>Evidence:</strong> {{ observation.evidence }}</p><p><strong>Impact:</strong> {{ observation.impact }}</p></article>{% endfor %}
+      </div>
+      {% if scan.ai_analysis.priorities %}<section><h3>Remediation priorities</h3><ol class="priority-list">{% for item in scan.ai_analysis.priorities %}<li><strong>{{ item.action }}</strong><span>{{ item.reason }}</span></li>{% endfor %}</ol></section>{% endif %}
+      <details class="raw-output"><summary>Raw Ollama output</summary><pre>{{ scan.ai_analysis.raw_output }}</pre></details>
+    {% elif scan.ai_summary %}
+      <div class="legacy-analysis"><strong>Earlier unstructured Ollama response</strong><pre>{{ scan.ai_summary }}</pre></div>
+    {% else %}<p class="muted ai-placeholder">The LLM will explain only the current deterministic findings; it does not replace the security scanner.</p>{% endif %}
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/ai-analysis.js') }}"></script>{% endblock %}
